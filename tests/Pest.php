@@ -39,46 +39,55 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-/**
- * Helper to simulate an HTTP request to the DocumentController.
- * This mocks the Marko framework request lifecycle for testing purposes.
- *
- * @param string $method
- * @param string $path
- * @param array $headers
- * @param array $body
- * @return array Response from the controller
- */
-function simulateRequest(string $method, string $path, array $headers = [], array $body = []): array
+class Request
 {
-    $controller = new \App\Controllers\DocumentController();
-    $requestData = [
-        'headers' => $headers,
-        'body' => $body
-    ];
+    private \App\Controllers\DocumentController $controller;
 
-    // Simple router simulation for our endpoints
-    if ($method === 'GET' && $path === '/documents') {
-        return $controller->index($requestData);
+    public function __construct()
+    {
+        $this->controller = new \App\Controllers\DocumentController();
     }
 
-    if ($method === 'GET' && preg_match('#^/documents/([^/]+)$#', $path, $matches)) {
-        return $controller->show($matches[1], $requestData);
-    }
+    /**
+     * Helper to simulate an HTTP request to the DocumentController.
+     * This mocks the Marko framework request lifecycle for testing purposes.
+     *
+     * @param string $method
+     * @param string $path
+     * @param array $headers
+     * @param array $body
+     * @return array Response from the controller
+     */
+    public function simulateRequest(string $method, string $path, array $headers = [], array $body = []): array
+    {
+        $requestData = [
+            'headers' => $headers,
+            'body' => $body
+        ];
 
-    if ($method === 'POST' && preg_match('#^/documents/([^/]+)/share$#', $path, $matches)) {
-        return $controller->share($matches[1], $requestData);
-    }
+        // Simple router simulation for our endpoints
+        if ($method === 'GET' && $path === '/documents') {
+            return $this->controller->index($requestData);
+        }
 
-    if ($method === 'POST' && preg_match('#^/documents/([^/]+)/duplicate$#', $path, $matches)) {
-        return $controller->duplicate($matches[1], $requestData);
-    }
+        if ($method === 'GET' && preg_match('#^/documents/([^/]+)$#', $path, $matches)) {
+            return $this->controller->show($matches[1], $requestData);
+        }
 
-    return [
-        'status' => 404,
-        'body' => [
-            'success' => false,
-            'message' => 'Not Found'
-        ]
-    ];
+        if ($method === 'POST' && preg_match('#^/documents/([^/]+)/share$#', $path, $matches)) {
+            return $this->controller->share($matches[1], $requestData);
+        }
+
+        if ($method === 'POST' && preg_match('#^/documents/([^/]+)/duplicate$#', $path, $matches)) {
+            return $this->controller->duplicate($matches[1], $requestData);
+        }
+
+        return [
+            'status' => 404,
+            'body' => [
+                'success' => false,
+                'message' => 'Not Found'
+            ]
+        ];
+    }
 }

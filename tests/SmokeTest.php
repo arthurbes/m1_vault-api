@@ -10,9 +10,11 @@ declare(strict_types=1);
  */
 
 it('can list user documents', function () {
+    $request = new Request();
+
     $headers = ['X-User-ID' => 'user-A'];
 
-    $response = simulateRequest('GET', '/documents', $headers);
+    $response = $request->simulateRequest('GET', '/documents', $headers);
 
     expect($response['status'])->toBe(200)
         ->and($response['body']['success'])->toBeTrue()
@@ -25,10 +27,12 @@ it('can list user documents', function () {
 });
 
 it('can retrieve details of a document', function () {
+    $request = new Request();
+
     $headers = ['X-User-ID' => 'user-A'];
     $documentId = 'doc-101';
 
-    $response = simulateRequest('GET', '/documents/' . $documentId, $headers);
+    $response = $request->simulateRequest('GET', '/documents/' . $documentId, $headers);
 
     expect($response['status'])->toBe(200)
         ->and($response['body']['success'])->toBeTrue()
@@ -37,11 +41,13 @@ it('can retrieve details of a document', function () {
 });
 
 it('can share a document', function () {
+    $request = new Request();
+
     $headers = ['X-User-ID' => 'user-B'];
     $documentId = 'doc-102';
     $body = ['target_email' => 'partner@example.com'];
 
-    $response = simulateRequest('POST', '/documents/' . $documentId . '/share', $headers, $body);
+    $response = $request->simulateRequest('POST', '/documents/' . $documentId . '/share', $headers, $body);
 
     expect($response['status'])->toBe(200)
         ->and($response['body']['success'])->toBeTrue()
@@ -51,10 +57,12 @@ it('can share a document', function () {
 });
 
 it('can duplicate a document', function () {
+    $request = new Request();
+
     $headers = ['X-User-ID' => 'user-A'];
     $documentId = 'doc-101';
 
-    $response = simulateRequest('POST', '/documents/' . $documentId . '/duplicate', $headers);
+    $response = $request->simulateRequest('POST', '/documents/' . $documentId . '/duplicate', $headers);
 
     expect($response['status'])->toBe(201)
         ->and($response['body']['success'])->toBeTrue()
@@ -64,10 +72,12 @@ it('can duplicate a document', function () {
 });
 
 it('cannot duplicate an unexistent document', function () {
+    $request = new Request();
+
     $headers = ['X-User-ID' => 'user-A'];
     $documentId = 'doc-999';
 
-    $response = simulateRequest('POST', '/documents/' . $documentId . '/duplicate', $headers);
+    $response = $request->simulateRequest('POST', '/documents/' . $documentId . '/duplicate', $headers);
 
     expect($response['status'])->toBe(404)
         ->and($response['body']['success'])->toBeFalse()
@@ -75,10 +85,12 @@ it('cannot duplicate an unexistent document', function () {
 });
 
 it('cannot access a document without user id', function () {
+    $request = new Request();
+
     $headers = [];
     $documentId = 'doc-101';
 
-    $response = simulateRequest('GET', '/documents/' . $documentId, $headers);
+    $response = $request->simulateRequest('GET', '/documents/' . $documentId, $headers);
 
     expect($response['status'])->toBe(401)
         ->and($response['body']['success'])->toBeFalse()
